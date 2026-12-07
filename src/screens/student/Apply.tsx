@@ -15,6 +15,10 @@ import { BackButton, Badge, Empty, Loading, NavBar } from '../../ui/parts'
 import { haptic } from '../../ui/haptic'
 import { loadModules } from '../admin/Modules'
 
+/* The end-of-year application window, as months 1–12 by the phone's date: 1 November to 31 January.
+   During these months every student can apply to tutor, whatever their year (see canTutor). */
+const YEAR_END_MONTHS = [11, 12, 1]
+
 const STATUS: Record<MyApplication['status'], { label: string; tone: 'amber' | 'slate' | 'green' | 'red' }> = {
   pending: { label: 'Submitted', tone: 'amber' },
   under_review: { label: 'Under review', tone: 'slate' },
@@ -38,8 +42,13 @@ export function ApplyScreen() {
 
 export const APP_STATUS = STATUS
 
-/* First years can't tutor for now: applying opens from second year (tutors already approved keep it). */
-export const canTutor = (p: { is_tutor: boolean; study_year: number | null }) => p.is_tutor || (p.study_year ?? 0) >= 2
+/* Who can apply to tutor. Normally from second year (tutors already approved keep it).
+   In the end-of-year window (YEAR_END_MONTHS) everyone can, whatever year their profile says, even
+   none: applications at year end are for next year, so this year's first years count as second years.
+   Used by the Apply screen, the Profile row and the Home card. */
+const inYearEndWindow = () => YEAR_END_MONTHS.includes(new Date().getMonth() + 1)
+export const canTutor = (p: { is_tutor: boolean; study_year: number | null }) =>
+  p.is_tutor || inYearEndWindow() || (p.study_year ?? 0) >= 2
 
 function ApplyTab() {
   const { profile } = useAuth()
